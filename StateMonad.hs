@@ -25,3 +25,7 @@ instance Applicative (StateM s) where
 
 instance Monad (StateM s) where
   st >>= f = ST $ \s -> let (a, s') = runStateM st s in runStateM (f a) s'
+
+allM::(a->StateM s Bool)->[a]->StateM s Bool
+allM _ []     = return True
+allM p (x:xs) = p x >>= \b -> if b then allM p xs else return False

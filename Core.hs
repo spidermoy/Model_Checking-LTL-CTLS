@@ -3,7 +3,7 @@ module Core where
 import Data.Set(Set, singleton, delete, insert, map, empty, elemAt, toList, member)
 import Control.Monad(when, forM_)
 import Control.Exception(catch, ErrorCall(ErrorCall))
-import StateMonad(StateM(..), evalStateM)
+import StateMonad(StateM(..), evalStateM, allM)
 
 
 type At = String
@@ -179,7 +179,7 @@ mcALTL ks' σ' = dfs ks' σ' []
           T       -> insertVp σ >> return True
           Subg σs -> case σs of
             [] -> return False
-            _  -> and <$> sequence [dfs ks σ'' (σ:stack) | σ'' <- σs]
+            _  -> allM (\σ'' -> dfs ks σ'' (σ:stack)) σs
 
 
 updR::KripkeS->State->[State]->KripkeS
@@ -212,7 +212,7 @@ mcALTLc ks' σ_ = dfs ks' σ_ []
           T       -> insertVp σ >> return True
           Subg σs -> case σs of
             [] -> finiteC stack
-            _  -> and <$> sequence [dfs ks σ₁ (σ:stack) | σ₁ <- σs]
+            _  -> allM (\σ'' -> dfs ks σ'' (σ:stack)) σs
     finiteC::[Assertion]->a
     finiteC as = case as of
       ((Assrt (s, _Φ)):stack) -> error $

@@ -37,3 +37,39 @@ cycleKS n = KS (r, l)
       | i < n     = [(i + 1) `mod` n]
       | otherwise = []
     l s p = s >= 0 && s < n && p == 'p' : show s
+
+
+hardCycleKS::Int->KripkeS
+hardCycleKS n = KS (r, l)
+  where
+    total = 2*n
+    r s
+      | s < 0 || s >= total = []
+      | even s              = [(s + 2) `mod` total, (s + 1) `mod` total]
+      | otherwise           = [(s + 1) `mod` total, (s - 1) `mod` total]
+    l s p
+      | s < 0 || s >= total = False
+      | otherwise           = case p of
+          "p0" -> even s
+          "p1" -> s `mod` 3 == 1
+          "p2" -> s `mod` 5 == 2
+          "p3" -> s `mod` 7 == 3
+          _    -> False
+
+
+hardCycleKSTrue :: Int -> KripkeS
+hardCycleKSTrue n = KS (r, l)
+  where
+    total = 2*n
+    r s
+      | s < 0 || s >= total = []
+      | even s              = [(s + 2) `mod` total, (s + 1) `mod` total]
+      | otherwise           = [(s + 1) `mod` total, (s - 1) `mod` total]
+    l s p
+      | s < 0 || s >= total = False
+      | otherwise           = case p of
+          "p0" -> even s
+          "p1" -> odd s
+          "p2" -> s `mod` 4 == 0
+          "p3" -> s /= total - 1
+          _    -> False

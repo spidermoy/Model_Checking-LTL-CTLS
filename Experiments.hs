@@ -31,9 +31,11 @@ import RandomForms(
     permGF,
     repeatG,
     altG,
-    cicloCompletoG
+    cicloCompletoG,
+    hardPathF,
+    hardPathFTrue
   )
-import RandomKS(randomKS, cycleKS)
+import RandomKS(randomKS, cycleKS, hardCycleKS, hardCycleKSTrue)
 import ParserNuXmv(writeNuXmv)
 
 
@@ -173,7 +175,7 @@ thesisExperiments = do
 
 ltlExperiment::String->Int->String->Int->Bool->IO ()
 ltlExperiment ks_type n specification m nuXmv =
-  if ks_type `elem` ["cycleKS", "randomKS"] && specification `elem` ["fmTimesX","securityG","vivacidadF","progresoG","safeG","permGF","repeatG","altG","cicloCompletoG"]
+  if ks_type `elem` ["cycleKS", "randomKS", "hardCycleKS", "hardCycleKSTrue"] && specification `elem` ["fmTimesX","securityG","vivacidadF","progresoG","safeG","permGF","repeatG","altG","cicloCompletoG","hardPathF","hardPathFTrue"]
   then do
     putStrLn $ "\nEstructura de Kripke: " ++ ks_type ++ "(" ++ show n ++ ")"
     let (φ_m, descr) = ltl_experiment specification
@@ -183,12 +185,19 @@ ltlExperiment ks_type n specification m nuXmv =
                                   else φ_m_s
     putStrLn descr
     ks_n <- case ks_type of
-      "cycleKS"  -> return $ cycleKS n
-      "randomKS" -> randomKS n . randoms . mkStdGen <$> randomIO
-      _          -> return $ KS (const [], \_ _ -> False)
+      "cycleKS"         -> return $ cycleKS n
+      "randomKS"        -> randomKS n . randoms . mkStdGen <$> randomIO
+      "hardCycleKSTrue" -> return $ hardCycleKSTrue n
+      "hardCycleKS"     -> return $ hardCycleKS n
+      _                 -> return $ KS (const [], \_ _ -> False)
     when nuXmv $ do
       putStrLn "\n[Writing nuXmv file...]"
-      writeNuXmv ks_n (if ks_type == "randomKS" then [0 .. (2^n - 1)] else [0 .. n-1]) [0] ["p" ++ show j | j <- [0 .. n-1]] (Left [φ_m]) m (0, 0, 0, 0)
+      writeNuXmv ks_n (case ks_type of
+        "randomKS"        -> [0 .. 2^n - 1]
+        "cycleKS"         -> [0 .. n-1]
+        "hardCycleKSTrue" -> [0 .. 2*n -1]
+        "hardCycleKS"     -> [0 .. 2*n -1]
+        _                 -> []) [0] ["p" ++ show j | j <- [0 .. n-1]] (Left [φ_m]) m (0, 0, 0, 0)
       putStrLn "[nuXmv file was written]\n"
     start <- getCurrentTime
     putStr "\n\tmcALTL: " >> print (evalMcALTL ks_n (Assrt (0, singleton φ_m)))
@@ -258,5 +267,13 @@ ltlExperiment ks_type n specification m nuXmv =
           "\tPropiedad de Alternancia:\n" ++
           "\tInterpretación: Después de una secuencia completa de 𝑝0,𝑝1,…,𝑝𝑛−1, el ciclo se repite desde 𝑝0.\n" ++
           "\tUso: Modelar ciclos completos de eventos que se repiten indefinidamente."
+        )
+      "hardPathF" -> (
+          hardPathF,
+          "\n\tφhard = G((𝑝0 U (𝑝1 ∧ X𝑝2)) ∨ (𝑝3 V F(𝑝1 ∧ ¬𝑝2)))\n\n"
+        )
+      "hardPathFTrue" -> (
+          hardPathFTrue,
+          "\n\tφtrue = G(((𝑝0 ∨ 𝑝1) U (𝑝0 ∧ X(𝑝0 ∨ 𝑝1))) ∧ (𝑝3 V (𝑝0 ∨ 𝑝1)))\n\n"
         )
       _ -> (St bot, "")

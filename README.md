@@ -57,6 +57,6 @@ _n_ and _m_ are positive integers.
 
    `cabal new-run model-check LTL-experiment ks n experiment m (nuXmv)`
 
-   _n_ ≥ _m_, _ks_ ∊ [`cycleKS`, `randomKS`],and  _experiment_ ∊ [`fmTimesX`, `securityG`, `vivacidadF`, `progresoG`, `safeG`, `permGF`, `repeatG`, `altG`, `cicloCompletoG`]
+   _n_ ≥ _m_, _ks_ ∊ [`cycleKS`, `randomKS`, `hardCycleKS`, `hardCycleKSTrue`], and  _experiment_ ∊ [`fmTimesX`, `securityG`, `vivacidadF`, `progresoG`, `safeG`, `permGF`, `repeatG`, `altG`, `cicloCompletoG`, `hardPathF`, `hardPathFTrue`]
 
 ###### [This repository](https://github.com/spidermoy/OnTheFly_ModelChecking) contains an implementation of Bhat, Cleaveland and Grumberg original algorithm.

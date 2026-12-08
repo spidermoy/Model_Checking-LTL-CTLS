@@ -1,6 +1,6 @@
 module RandomForms where
 
-import Core(opF, opG, negP, PathF(..), StateF(..), impP)
+import Core(impP, negP, opF, opG, PathF(..), StateF(..))
 import System.Random(mkStdGen,randomRs)
 
 
@@ -205,3 +205,19 @@ cicloCompletoG n = opG $ conjX 0 `impP` replicateX (St $ Var $ 'p' : show 0) n
     conjX k
       | k == n-1  = replicateX (St $ Var $ 'p' : show k) k
       | otherwise = replicateX (St $ Var $ 'p' : show k) k `ConjP` conjX (k+1)
+
+
+hardPathF::PathF
+hardPathF = opG $
+  (St (Var "p0") `U` (St (Var "p1") `ConjP` X (St (Var "p2"))))
+    `DisyP`
+  (St (Var "p3") `V` opF (St (Var "p1") `ConjP` St (Neg "p2")))
+
+
+hardPathFTrue::PathF
+hardPathFTrue = opG $
+  ((St (Var "p0") `DisyP` St (Var "p1"))
+    `U`
+  (St (Var "p0") `ConjP` X (St (Var "p0") `DisyP` St (Var "p1"))))
+    `ConjP`
+  (St (Var "p3") `V` (St (Var "p0") `DisyP` St (Var "p1")))
